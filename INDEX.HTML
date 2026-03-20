@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Bancarina - Jornada Conversacional</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+}
+
+header {
+    background: #020617;
+    padding: 15px;
+    text-align: center;
+    color: #38bdf8;
+}
+
+.nav {
+    text-align: center;
+    padding: 10px;
+}
+
+button {
+    margin: 5px;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}
+
+.container {
+    display: flex;
+    height: 85vh;
+}
+
+.chat {
+    flex: 2;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.msg {
+    margin: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    max-width: 70%;
+    line-height: 1.4;
+}
+
+.bot {
+    background: #dcfce7;
+    color: black;
+}
+
+.user {
+    background: #1e293b;
+    align-self: flex-end;
+}
+
+.sidebar {
+    flex: 1;
+    background: #020617;
+    padding: 15px;
+}
+
+.tag {
+    display: block;
+    margin: 5px 0;
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.api { background: #38bdf8; color: black; }
+.crm { background: #a78bfa; color: black; }
+.antifraude { background: #f59e0b; color: black; }
+.humano { background: #ef4444; color: white; }
+
+.resumo {
+    display: none;
+    padding: 20px;
+}
+
+.flow {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+</style>
+
+<script>
+
+function showTab(tab){
+    document.getElementById("main").style.display = tab === 'main' ? 'flex' : 'none';
+    document.getElementById("resumo").style.display = tab === 'resumo' ? 'block' : 'none';
+}
+
+function loadFlow(type){
+
+let flows = {
+
+novo: [
+["bot","Olá! Eu sou a Bancarina, assistente digital da CredFácil 😊"],
+["bot","Posso te ajudar a simular e contratar seu empréstimo aqui mesmo, de forma rápida e segura."],
+["bot","Vamos começar?"],
+["user","Sim, quero simular"],
+["bot","Perfeito! Me informe seu CPF para continuar."],
+["bot","Obrigado! Estou consultando seu perfil..."],
+["bot","Boa notícia 🎉 você possui margem disponível!"],
+["bot","Aqui está uma simulação inicial:\n💰 R$2.000 em 12x de R$210"],
+["bot","Você pode ajustar o valor ou seguir com essa opção."],
+["user","Gostei, pode continuar"],
+["bot","Ótimo! Agora preciso dos seus dados bancários."],
+["bot","E também o envio de um documento com foto."],
+["bot","Recebi aqui, só um instante enquanto valido..."],
+["bot","Tudo certo por aqui ✅"],
+["bot","Seu contrato foi aprovado e finalizado! 🎉"]
+],
+
+recorrente: [
+["bot","Olá novamente! 😊 Sou a Bancarina da CredFácil"],
+["bot","Vi aqui que você já é nosso cliente."],
+["bot","Tenho uma oferta pré-aprovada pra você:"],
+["bot","💰 R$3.000 com condições especiais"],
+["user","Quero essa opção"],
+["bot","Perfeito! Já utilizei seus dados anteriores."],
+["bot","Seu contrato foi concluído com sucesso 🚀"]
+],
+
+semMargem: [
+["bot","Olá! Eu sou a Bancarina 😊"],
+["bot","Fiz uma análise rápida do seu perfil..."],
+["bot","No momento você não possui margem disponível 😕"],
+["bot","Mas posso te avisar assim que surgir uma nova oportunidade."],
+["user","Pode sim"],
+["bot","Pronto! Assim que houver disponibilidade, entro em contato 👍"]
+],
+
+pendencia: [
+["bot","Oi! Estou analisando seus dados..."],
+["bot","Identifiquei um problema no documento enviado 😕"],
+["bot","Você pode reenviar com uma foto mais nítida?"],
+["user","Vou reenviar"],
+["bot","Recebi, obrigado! Validando novamente..."],
+["bot","Ainda não consegui validar automaticamente"],
+["bot","Vou te direcionar para um especialista te ajudar, tudo bem?"],
+["user","Ok"],
+["bot","Transferindo agora 👨‍💼"]
+]
+
+};
+
+let backend = {
+novo: [
+"Consulta crédito (Serasa / Score)",
+"Motor de decisão",
+"Validação OCR (AWS Textract)",
+"Antifraude (ClearSale)",
+"Registro CRM (Salesforce)",
+"Orquestração (Power Automate)"
+],
+recorrente: [
+"Consulta CRM",
+"Motor de oferta personalizada",
+"Analytics"
+],
+semMargem: [
+"Motor de crédito",
+"Registro lead CRM",
+"Marketing (reoferta futura)"
+],
+pendencia: [
+"Validação OCR",
+"Fallback humano (Zendesk / Blip)",
+"Reprocessamento"
+]
+};
+
+let chat = document.getElementById("chat");
+let bastidores = document.getElementById("bastidores");
+
+chat.innerHTML = "";
+bastidores.innerHTML = "";
+
+flows[type].forEach(m => {
+let div = document.createElement("div");
+div.className = "msg " + m[0];
+div.innerText = m[1];
+chat.appendChild(div);
+});
+
+backend[type].forEach(b => {
+let div = document.createElement("div");
+div.className = "tag api";
+div.innerText = b;
+bastidores.appendChild(div);
+});
+
+}
+
+</script>
+
+</head>
+
+<body>
+
+<header>🤖 Bancarina - Simulação de Jornada</header>
+
+<div class="nav">
+<button onclick="showTab('main')">Simulação</button>
+<button onclick="showTab('resumo')">Resumo</button>
+</div>
+
+<!-- SIMULAÇÃO -->
+<div id="main" class="container">
+
+<div class="chat">
+
+<div style="text-align:center;">
+<button onclick="loadFlow('novo')">Cliente Novo</button>
+<button onclick="loadFlow('recorrente')">Recorrente</button>
+<button onclick="loadFlow('semMargem')">Sem Margem</button>
+<button onclick="loadFlow('pendencia')">Pendência</button>
+</div>
+
+<div id="chat" class="messages"></div>
+</div>
+
+<div class="sidebar">
+<h3>⚙️ Bastidores</h3>
+<div id="bastidores"></div>
+
+<h3>📊 Métricas</h3>
+<ul>
+<li>Conversão</li>
+<li>Abandono por etapa</li>
+<li>Tempo médio</li>
+<li>Satisfação (NPS)</li>
+</ul>
+
+<h3>💡 Insight</h3>
+<p>Feedback imediato + validação automática reduzem abandono</p>
+</div>
+
+</div>
+
+<!-- RESUMO -->
+<div id="resumo" class="resumo">
+
+<h2>📌 Resumo Completo da Jornada</h2>
+
+<div class="flow">
+<h3>👤 Cliente Novo</h3>
+<p><b>Entrada:</b> Cliente inicia via WhatsApp (campanha, site ou inbound)</p>
+<p><b>Fluxo:</b> Boas-vindas → Identificação (CPF) → Consulta crédito → Simulação → Ajustes → Coleta de dados → Envio de documentos → Validação → Antifraude → Aprovação → Contrato</p>
+<p><b>Ferramentas:</b> API Crédito, OCR, Antifraude, CRM, Orquestrador</p>
+</div>
+
+<div class="flow">
+<h3>🔁 Cliente Recorrente</h3>
+<p><b>Entrada:</b> Cliente retorna via WhatsApp ou campanha ativa</p>
+<p><b>Fluxo:</b> Reconhecimento → Consulta histórico → Oferta personalizada → Aceite → Contratação simplificada</p>
+<p><b>Ferramentas:</b> CRM, Motor de oferta, Analytics</p>
+</div>
+
+<div class="flow">
+<h3>🚫 Sem Margem</h3>
+<p><b>Entrada:</b> Cliente solicita simulação</p>
+<p><b>Fluxo:</b> Análise crédito → Negativa → Comunicação empática → Captura de lead → Reoferta futura</p>
+<p><b>Ferramentas:</b> Motor de crédito, CRM, Marketing Automation</p>
+</div>
+
+<div class="flow">
+<h3>⚠️ Pendência</h3>
+<p><b>Entrada:</b> Erro na validação de dados/documentos</p>
+<p><b>Fluxo:</b> Identificação erro → Orientação → Reenvio → Revalidação → Fallback humano</p>
+<p><b>Ferramentas:</b> OCR, APIs validação, Atendimento humano</p>
+</div>
+
+</div>
+
+</body>
+</html>
